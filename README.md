@@ -1,12 +1,18 @@
 # 波风水门 · 黄色闪光
 
-《杀戮尖塔 2》独立角色 Mod，中文测试版 v0.1.1。命中三次留下飞雷神印记，接着用丝线从四个牌区选择下一张牌，每次续牌少花 1 费。
+《杀戮尖塔 2》独立角色 Mod，中文测试版 v0.1.2。命中三次留下飞雷神印记，接着用丝线从四个牌区选择下一张牌，每次续牌少花 1 费。
 
-**[下载水门安装包](https://github.com/556414/sts2-character-mod-guide/raw/refs/heads/feature/minato/dist/Minato-v0.1.1.zip)** · [安装与玩法](Minato/README.md) · [完整卡组](docs/水门卡组设计-飞雷神印记与丝线.md) · [开发指南主分支](https://github.com/556414/sts2-character-mod-guide/tree/main)
+**[下载水门安装包](https://github.com/556414/sts2-character-mod-guide/raw/refs/heads/feature/minato/dist/Minato-v0.1.2.zip)** · [安装与玩法](Minato/README.md) · [完整卡组](docs/水门卡组设计-飞雷神印记与丝线.md) · [开发指南主分支](https://github.com/556414/sts2-character-mod-guide/tree/main)
 
 适配 Windows Steam public-beta v0.115.0，依赖 BaseLib 3.4.10。关闭游戏，把安装包中的 `Minato` 文件夹解压到游戏的 `mods` 目录，然后在模组列表中启用 BaseLib 和波风水门。源码构建使用 [Build-Minato.ps1](Build-Minato.ps1)，详见[构建说明](Minato/README.md#源码构建)。
 
 <img src="Minato/Minato/images/battle.png" alt="水门的背身待机姿势" width="215"> <img src="Minato/Minato/images/attack.png" alt="水门持苦无突刺" width="310">
+
+## v0.1.2 格挡与消耗牌堆
+
+- 7 张牌新增格挡。84 种常规奖励牌中，带有直接格挡效果的牌由 21 种增加到 28 种。普通牌中可优先尝试「归燕逐风·挽云归」「飞雷神互瞬回旋之术」和「追踪术式」。
+- 「飞刃连掷」和「千络缚影·破九霄」可以一次连接四个牌区。「飞雷神之术·神速」可在弃牌堆和消耗牌堆间选牌。「踏弦而跃」和「解开封印」也扩大了消耗牌堆的可选范围。
+- 「尸鬼封尽」基础费用从 3 费降为 1 费，升级后仍为 1 费，生命代价从 5 点降为 2 点。
 
 ## v0.1.1 试玩调整
 

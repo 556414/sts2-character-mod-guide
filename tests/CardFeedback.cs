@@ -24,7 +24,9 @@ using Hero = Minato.MinatoCode.Character.Minato;
 public partial class Verify
 {
     // Run the real card and power callbacks without starting a combat scene.
-    private static decimal feedbackDamage, lostBlock, drawCount, retreatBlock;
+    private static decimal feedbackDamage, lostBlock, drawCount, feedbackBlock;
+    private static int blockCalls, selectedDiscards;
+    private static CardModel? playingFeedbackCard, desiredLink;
     private static bool skipRetreat;
     private static int hitCount;
     private static bool isSweep;
@@ -57,7 +59,21 @@ public partial class Verify
     private static bool PickLast(IReadOnlyList<CardModel> __1, CardSelectorPrefs __3,
         ref Task<IEnumerable<CardModel>> __result)
     {
-        if (__3.MinSelect == 0)
+        if (playingFeedbackCard is TechniqueR15)
+        {
+            Check(__3.MinSelect == 0 && __3.MaxSelect == 2 && __3.Cancelable, "R15 optional discard up to two");
+            __result = Task.FromResult(__1.TakeLast(selectedDiscards));
+        }
+        else if (playingFeedbackCard is TechniqueU04 && desiredLink != null)
+        {
+            Check(__3.MinSelect == 1 && __3.MaxSelect == 1 && __1.Contains(desiredLink)
+                && __1.Any(c => c.Pile.Type == PileType.Discard)
+                && __1.Any(c => c.Pile.Type == PileType.Exhaust), "U04 choose one from both piles together");
+            Check(__1.All(c => c.Title.StartsWith(c.Pile.Type == PileType.Exhaust ? "消耗堆 · " : "弃牌堆 · ")),
+                "U04 labels identical cards with their source pile");
+            __result = Task.FromResult(Enumerable.Repeat(desiredLink, 1));
+        }
+        else if (__3.MinSelect == 0)
         {
             Check(__3.MaxSelect == 1 && __3.Cancelable, "C18 optional single choice");
             __result = Task.FromResult(skipRetreat ? Enumerable.Empty<CardModel>() : __1.TakeLast(1));
@@ -72,17 +88,22 @@ public partial class Verify
 
     private static bool CaptureGuard(decimal __1, ref Task<decimal> __result)
     {
-        retreatBlock = __1;
+        feedbackBlock += __1;
+        blockCalls++;
         __result = Task.FromResult(__1);
         return false;
     }
 
     private static bool DiscardLinked(IEnumerable<CardModel> __1, ref Task __result)
     {
-        var card = __1.Single();
-        Check(Weave.Has(card), "C18 attaches silk before discarding");
-        card.Pile.RemoveInternal(card, true);
-        card.Owner.PlayerCombatState.DiscardPile.AddInternal(card, -1, true);
+        var cards = __1.ToArray();
+        if (playingFeedbackCard is TechniqueC18)
+            Check(Weave.Has(cards.Single()), "C18 attaches silk before discarding");
+        foreach (var card in cards)
+        {
+            card.Pile.RemoveInternal(card, true);
+            card.Owner.PlayerCombatState.DiscardPile.AddInternal(card, -1, true);
+        }
         __result = Task.CompletedTask;
         return false;
     }
@@ -131,7 +152,8 @@ public partial class Verify
             }
             void PlayCard(CardModel card, Creature? target)
             {
-                feedbackDamage = drawCount = hitCount = 0;
+                playingFeedbackCard = card;
+                feedbackDamage = drawCount = feedbackBlock = hitCount = blockCalls = 0;
                 var play = new CardPlay { Player = player, Card = card, Target = target, ResultPile = PileType.Discard,
                     Resources = default, IsAutoPlay = false, PlayIndex = 0, PlayCount = 1 };
                 var task = (Task)AccessTools.Method(typeof(MinatoCard), "OnPlay").Invoke(card,
@@ -164,7 +186,7 @@ public partial class Verify
             AccessTools.Field(typeof(Player), "_runState").SetValue(player, run);
             var spread = combat.CreateCard<TechniqueC10>(player);
             pc.PlayPile.AddInternal(spread, -1, true);
-            var piles = new[] { pc.Hand, pc.DrawPile, pc.DiscardPile };
+            var piles = new[] { pc.Hand, pc.DrawPile, pc.DiscardPile, pc.ExhaustPile };
             foreach (var pile in piles)
                 for (int i = 0; i < 3; i++) pile.AddInternal(combat.CreateCard<TechniqueS02>(player), -1, true);
             PlayCard(spread, owner);
@@ -191,12 +213,12 @@ public partial class Verify
             pc.Hand.AddInternal(powerCard, -1, true);
             skipRetreat = true;
             PlayCard(retreat, owner);
-            Check(retreatBlock == 3 && !Weave.Has(powerCard) && powerCard.Pile == pc.Hand, "C18 skip, keep block");
+            Check(feedbackBlock == 3 && !Weave.Has(powerCard) && powerCard.Pile == pc.Hand, "C18 skip, keep block");
             skipRetreat = false;
             retreat.UpgradeInternal(true);
             retreat.FinalizeUpgradeInternal();
             PlayCard(retreat, owner);
-            Check(retreatBlock == 5 && Weave.Has(powerCard) && powerCard.Pile == pc.DiscardPile, "C18+ linked power in discard");
+            Check(feedbackBlock == 5 && Weave.Has(powerCard) && powerCard.Pile == pc.DiscardPile, "C18+ linked power in discard");
             Console.WriteLine("PASS C18 skip and C18+ power discard");
             foreach (int cap in new[] { 12, 18 })
             {
@@ -212,7 +234,121 @@ public partial class Verify
                     Check(remaining - lostBlock == Math.Min(remaining, cap), "R25 keeps only remaining block up to cap");
                 }
             }
-            Console.WriteLine("PASS C03 sweep and draw, C10 three piles, C15 hand choice, R25 owner and caps.");
+            Console.WriteLine("PASS C03 sweep and draw, C10 four piles, C15 hand choice, R25 owner and caps.");
+
+            void ClearZones()
+            {
+                foreach (var pile in piles)
+                    foreach (var card in pile.Cards.ToArray()) pile.RemoveInternal(card, true);
+            }
+            void Upgrade(CardModel card)
+            {
+                card.UpgradeInternal(true);
+                card.FinalizeUpgradeInternal();
+            }
+            // No valid target to recycle for C04/U01 and no marks for U10:
+            // block must still be granted without the other part of the effect.
+            ClearZones();
+            ((List<PowerModel>)enemy.Powers).Clear();
+            ((List<PowerModel>)other.Powers).Clear();
+            void CheckGuard(MinatoCard card, int normal, int enhanced)
+            {
+                pc.PlayPile.AddInternal(card, -1, true);
+                foreach (int expected in new[] { normal, enhanced })
+                {
+                    ClearZones();
+                    if (expected == enhanced) Upgrade(card);
+                    if (card is TechniqueC05)
+                        for (int i = 0; i < 2; ++i) pc.Hand.AddInternal(combat.CreateCard<TechniqueS01>(player), -1, true);
+                    PlayCard(card, card.Type == CardType.Attack ? enemy : owner);
+                    Check(card.GainsBlock && blockCalls == 1 && feedbackBlock == expected,
+                        card.Key + " block " + expected);
+                    if (card is TechniqueC05)
+                        Check(drawCount == (card.IsUpgraded ? 2 : 1) && pc.DiscardPile.Cards.Count == drawCount,
+                            "C05 keeps draw/discard");
+                }
+            }
+            CheckGuard(combat.CreateCard<TechniqueC04>(player), 4, 6);
+            CheckGuard(combat.CreateCard<TechniqueC05>(player), 2, 3);
+            CheckGuard(combat.CreateCard<TechniqueC20>(player), 4, 5);
+            CheckGuard(combat.CreateCard<TechniqueU01>(player), 5, 7);
+            CheckGuard(combat.CreateCard<TechniqueU10>(player), 5, 7);
+            var unseal = combat.CreateCard<TechniqueU24>(player);
+            CheckGuard(unseal, 5, 7);
+            var bridge = combat.CreateCard<TechniqueR15>(player);
+            pc.PlayPile.AddInternal(bridge, -1, true);
+            foreach (bool upgraded in new[] { false, true })
+            {
+                if (upgraded) Upgrade(bridge);
+                foreach (int cards in new[] { 0, 1, 2 })
+                {
+                    ClearZones();
+                    for (int i = 0; i < 3; ++i) pc.Hand.AddInternal(combat.CreateCard<TechniqueS02>(player), -1, true);
+                    selectedDiscards = cards;
+                    PlayCard(bridge, owner);
+                    Check(bridge.GainsBlock && feedbackBlock == cards * 5 && blockCalls == (cards == 0 ? 0 : 1),
+                        "R15 single block payout for " + cards + " discards");
+                    Check(drawCount == 4 && pc.DiscardPile.Cards.Count == cards && pc.DiscardPile.Cards.All(Weave.Has),
+                        "R15 retains draw and discard links");
+                }
+            }
+            Console.WriteLine("PASS new block on C04, C05, C20, U01, U10, U24, R15 including upgrades.");
+
+            var step = combat.CreateCard<TechniqueC09>(player);
+            pc.PlayPile.AddInternal(step, -1, true);
+            foreach (var source in new[] { pc.DiscardPile, pc.ExhaustPile })
+            {
+                ClearZones();
+                var start = combat.CreateCard<TechniqueS01>(player);
+                pc.Hand.AddInternal(start, -1, true);
+                var skill = combat.CreateCard<TechniqueS02>(player);
+                source.AddInternal(skill, -1, true);
+                pc.DiscardPile.AddInternal(combat.CreateCard<TechniqueS01>(player), -1, true);
+                pc.ExhaustPile.AddInternal(combat.CreateCard<TechniqueR25>(player), -1, true);
+                PlayCard(step, owner);
+                Check(Weave.Has(start) && Weave.Has(skill) && Weave.Remaining(player) == 2,
+                    "C09 only eligible skill in " + source.Type);
+            }
+            var quick = combat.CreateCard<TechniqueU04>(player);
+            pc.PlayPile.AddInternal(quick, -1, true);
+            foreach (bool chooseExhaust in new[] { false, true })
+            {
+                ClearZones();
+                var start = combat.CreateCard<TechniqueS01>(player);
+                var discard = combat.CreateCard<TechniqueR25>(player);
+                var exhaust = combat.CreateCard<TechniqueR25>(player);
+                pc.Hand.AddInternal(start, -1, true);
+                pc.DiscardPile.AddInternal(discard, -1, true);
+                pc.ExhaustPile.AddInternal(exhaust, -1, true);
+                desiredLink = chooseExhaust ? exhaust : discard;
+                PlayCard(quick, owner);
+                Check(Weave.Has(start) && Weave.Has(desiredLink) && Weave.Remaining(player) == 2,
+                    "U04 manual link in " + desiredLink.Pile.Type);
+                Check(!discard.Title.Contains("弃牌堆") && !exhaust.Title.Contains("消耗堆"),
+                    "U04 restores titles when selection ends");
+                desiredLink = null;
+            }
+            var weaveAll = combat.CreateCard<TechniqueR02>(player);
+            pc.PlayPile.AddInternal(weaveAll, -1, true);
+            ClearZones();
+            foreach (var pile in piles)
+                for (int i = 0; i < 2; ++i) pile.AddInternal(combat.CreateCard<TechniqueS01>(player), -1, true);
+            PlayCard(weaveAll, owner);
+            Check(drawCount == 1 && piles.All(pile => Weave.Has(pile.Cards.Last()) && !Weave.Has(pile.Cards.First())),
+                "R02 chooses one per zone and draws one");
+            foreach (var candidate in new CardModel[] { combat.CreateCard<TechniqueS01>(player),
+                         combat.CreateCard<TechniqueS02>(player), combat.CreateCard<TechniqueR25>(player) })
+            {
+                ClearZones();
+                var start = combat.CreateCard<TechniqueS01>(player);
+                pc.Hand.AddInternal(start, -1, true);
+                pc.ExhaustPile.AddInternal(candidate, -1, true);
+                pc.ExhaustPile.AddInternal(combat.CreateCard<TechniqueR10>(player), -1, true);
+                PlayCard(unseal, owner);
+                Check(Weave.Has(start) && Weave.Has(candidate) && Weave.Remaining(player) == 2,
+                    "U24 eligible exhausted " + candidate.Type);
+            }
+            Console.WriteLine("PASS C09 and U04 mixed zones, R02 four choices and U24 attacks, skills, powers.");
         }
         finally { probe.UnpatchAll(probe.Id); }
     }

@@ -44,7 +44,11 @@ public abstract partial class MinatoCard
         {
             RequireManualConfirmation = optional || max > 1, Cancelable = optional
         };
-        return (await CardSelectCmd.FromSimpleGrid(ctx, choices, Owner, prefs)).ToList();
+        async Task<List<CardModel>> PickCards() =>
+            (await CardSelectCmd.FromSimpleGrid(ctx, choices, Owner, prefs)).ToList();
+        if (prompt == "link" && choices.Any(c => c.Pile?.Type != choices[0].Pile?.Type))
+            return await Weave.WithPileNames(choices, PickCards);
+        return await PickCards();
     }
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -155,8 +159,13 @@ public abstract partial class MinatoCard
                 await Sweep(V(5, 7));
                 if (marks.Count > 0) await DrawCards(1);
                 break;
-            case "C04": await Hit(V(7, 10)); await MoveOne(Zone(Discard), PileType.Draw); break;
+            case "C04":
+                await Guard(V(4, 6));
+                await Hit(V(7, 10));
+                await MoveOne(Zone(Discard), PileType.Draw);
+                break;
             case "C05":
+                await Guard(V(2, 3));
                 await DrawCards(V(1, 2));
                 await CardCmd.Discard(ctx, await Select(ctx, Zone(Hand), "discard", V(1, 2)));
                 break;
@@ -167,9 +176,13 @@ public abstract partial class MinatoCard
                 RandomThread(OfType(Zone(PileType.Draw), CardType.Attack)); break;
             case "C09":
                 await Guard(V(6, 9)); await Thread(Hand);
-                RandomThread(OfType(Zone(Discard), CardType.Skill)); break;
+                RandomThread(OfType(Zone(Discard).Concat(Zone(Exhaust)), CardType.Skill)); break;
             case "C10":
-                await Thread(Hand); RandomThread(Zone(PileType.Draw)); RandomThread(Zone(Discard)); break;
+                await Thread(Hand);
+                RandomThread(Zone(PileType.Draw));
+                RandomThread(Zone(Discard));
+                RandomThread(Zone(Exhaust));
+                break;
             case "C11": await Hit(7); if (marked) await Buff<VulnerablePower>(enemy, V(1, 2)); break;
             case "C12":
                 await Guard(V(14, 17) + (marks.Count > 0 ? 5 : 0));
@@ -195,17 +208,26 @@ public abstract partial class MinatoCard
                 if (await Pick(Zone(Hand), "retain") is { } kept) CardCmd.ApplySingleTurnRetain(kept);
                 break;
             case "C20":
+                await Guard(V(4, 5));
                 var search = await DrawCards(2);
                 if (!up) RandomThread(search);
                 else if (await Pick(search.Where(Weave.Eligible), "link") is { } found) Weave.Add(found);
                 break;
-            case "U01": await DrawCards(V(3, 4)); await MoveOne(Zone(Hand), PileType.Draw); break;
+            case "U01":
+                await Guard(V(5, 7));
+                await DrawCards(V(3, 4));
+                await MoveOne(Zone(Hand), PileType.Draw);
+                break;
             case "U02":
                 await Guard(V(4, 6));
                 await MoveOne(Zone(Discard).Where(c => c.Type == CardType.Attack || up && c.Type == CardType.Skill), Hand);
                 break;
             case "U03": await MoveOne(Zone(PileType.Draw).Where(Weave.Has), Hand); break;
-            case "U04": await Thread(Hand); await Thread(Discard); break;
+            case "U04":
+                await Thread(Hand);
+                if (await Pick(Zone(Discard).Concat(Zone(Exhaust)).Where(Weave.Eligible), "link") is { } swift)
+                    Weave.Add(swift);
+                break;
             case "U05": await Thread(Hand, 3); await DrawCards(1); break;
             case "U06": await Hit(6 + Math.Max(0, Weave.Position(this) - 1) * V(4, 6)); break;
             case "U07":
@@ -214,6 +236,7 @@ public abstract partial class MinatoCard
             case "U08": await Hit(V(5, 6), 3); if (NewMark()) await DrawCards(1); break;
             case "U09": await Hit(marked ? V(24, 30) : V(14, 18)); break;
             case "U10":
+                await Guard(V(5, 7));
                 await Hit(V(8, 11));
                 if (marked) { await Thread(Hand); await Thread(Discard); }
                 break;
@@ -272,8 +295,9 @@ public abstract partial class MinatoCard
                 if (await Thread(Hand) is { } foothold) CardCmd.ApplySingleTurnRetain(foothold);
                 break;
             case "U24":
+                await Guard(V(5, 7));
                 await DrawCards(V(1, 2)); await Thread(Hand);
-                RandomThread(OfType(Zone(Exhaust), CardType.Skill)); break;
+                RandomThread(Zone(Exhaust)); break;
             case "U25":
                 await Guard(V(6, 9));
                 if (Weave.IsFollow(this) && Weave.Remaining(Owner) == 0)
@@ -311,6 +335,7 @@ public abstract partial class MinatoCard
             case "R01": await Thread(Hand); await Thread(Exhaust); break;
             case "R02":
                 await Thread(Hand); await Thread(PileType.Draw); await Thread(Discard);
+                await Thread(Exhaust);
                 await DrawCards(1); break;
             case "R04":
                 await Hit(marked ? V(42, 50) : V(22, 26));
@@ -377,8 +402,12 @@ public abstract partial class MinatoCard
             case "R15":
                 await DrawCards(4);
                 var discarded = await Select(ctx, Zone(Hand), "discard", 2, true);
-                if (discarded.Count > 0) await CardCmd.Discard(ctx, discarded);
-                foreach (var c in discarded) Weave.Add(c);
+                if (discarded.Count > 0)
+                {
+                    await CardCmd.Discard(ctx, discarded);
+                    foreach (var c in discarded) Weave.Add(c);
+                    await Guard(5 * discarded.Count);
+                }
                 break;
             case "R16":
                 if (await Pick(Zone(Hand), "top") is { } top)

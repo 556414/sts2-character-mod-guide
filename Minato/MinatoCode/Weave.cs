@@ -116,6 +116,23 @@ public static class Weave
         _ => "丝线"
     };
 
+    // Disambiguate duplicate titles in mixed-pile selectors without cloning the cards.
+    internal static async Task<List<CardModel>> WithPileNames(CardModel[] choices, Func<Task<List<CardModel>>> pick)
+    {
+        var tagged = new List<CardModel>();
+        try
+        {
+            foreach (var card in choices)
+                if (Captions.TryAdd(card, new Caption($"{Zone(Origin(card))} · {card.Title}", "")))
+                    tagged.Add(card);
+            return await pick();
+        }
+        finally
+        {
+            foreach (var card in tagged) Captions.Remove(card);
+        }
+    }
+
     // The grid synchronizes chosen indexes. Keep the insertion order of links, never the draw order.
     private static async Task<CardModel?> Choose(PlayerChoiceContext context, Player owner,
         IReadOnlyList<CardModel> cards, string key)

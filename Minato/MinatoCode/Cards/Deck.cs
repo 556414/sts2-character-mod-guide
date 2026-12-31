@@ -348,7 +348,7 @@ public sealed class TechniqueR11() : MinatoCard("R11", 1, CardType.Attack, CardR
 public sealed class TechniqueR12() : MinatoCard("R12", 2, CardType.Skill, CardRarity.Rare, TargetType.Self);
 
 // 尸鬼封尽
-public sealed class TechniqueR13() : MinatoCard("R13", 3, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy);
+public sealed class TechniqueR13() : MinatoCard("R13", 1, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy);
 
 // 影分身之术
 public sealed class TechniqueR14() : MinatoCard("R14", 1, CardType.Skill, CardRarity.Rare, TargetType.Self);

@@ -26,7 +26,10 @@ public abstract partial class MinatoCard(string key, int cost, CardType type, Ca
     public override CardMultiplayerConstraint MultiplayerConstraint => Key[0] == 'M'
         ? CardMultiplayerConstraint.MultiplayerOnly : CardMultiplayerConstraint.None;
     protected override bool HasEnergyCostX => Key is "U17" or "R10";
-    public override bool GainsBlock => Key is "S02" or "S04" or "C02" or "C07" or "C09" or "C12" or "C16" or "C17" or "C18" or "C19" or "U02" or "U07" or "U14" or "U17" or "U21" or "U22" or "U25" or "U27" or "U29" or "U37" or "R11" or "R12" or "R17" or "M01" or "D02" or "D05" or "D06" or "D09";
+    public override bool GainsBlock => Key is "S02" or "S04"
+        or "C02" or "C04" or "C05" or "C07" or "C09" or "C12" or "C16" or "C17" or "C18" or "C19" or "C20"
+        or "U01" or "U02" or "U07" or "U10" or "U14" or "U17" or "U21" or "U22" or "U24" or "U25" or "U27" or "U29" or "U37"
+        or "R11" or "R12" or "R15" or "R17" or "M01" or "D02" or "D05" or "D06" or "D09";
     protected override HashSet<CardTag> CanonicalTags => Key switch
     {
         "S01" => [CardTag.Strike], "S02" => [CardTag.Defend], _ => []
@@ -44,7 +47,7 @@ public abstract partial class MinatoCard(string key, int cost, CardType type, Ca
 
     protected override void OnUpgrade()
     {
-        if (Key is "U05" or "U29" or "U34" or "R01" or "R02" or "R03" or "R05" or "R13" or "R14" or "R15" or "R19" or "R20" or "R21" or "R23" or "R26" or "M03" or "A02") EnergyCost.UpgradeBy(-1);
+        if (Key is "U05" or "U29" or "U34" or "R01" or "R02" or "R03" or "R05" or "R14" or "R15" or "R19" or "R20" or "R21" or "R23" or "R26" or "M03" or "A02") EnergyCost.UpgradeBy(-1);
         if (Key is "U03" or "U04" or "C10" or "U23") RemoveKeyword(CardKeyword.Exhaust);
         if (Key == "U26") AddKeyword(CardKeyword.Retain);
     }

@@ -56,6 +56,11 @@ public partial class Verify {
         mutable.UpgradeInternal(true);mutable.FinalizeUpgradeInternal();
         Require(mutable.IsUpgraded&&!card.IsUpgraded,"upgrade "+key);
         if(key=="R19")Require(before==3 && mutable.EnergyCost.GetResolved()==2,"sage cost");
+        if(key=="R13"){
+            Require(before==1 && mutable.EnergyCost.GetResolved()==1,"R13 must cost 1 before and after upgrade");
+            Require(card.Keywords.Contains(CardKeyword.Exhaust) && mutable.Keywords.Contains(CardKeyword.Exhaust),"R13 exhaust");
+            Console.WriteLine("PASS R13 cost 1 before and after upgrade, Exhaust retained");
+        }
     }
     Console.WriteLine("PASS all 106 identities and upgrades, 97 exclusive hero models, 9 colorless tokens");
     Console.WriteLine(NinjaProbe.Probe());

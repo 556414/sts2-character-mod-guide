@@ -13,6 +13,7 @@ obj/
 *.zip
 !/dist/Minato-v0.1.0.zip
 !/dist/Minato-v0.1.1.zip
+!/dist/Minato-v0.1.2.zip
 /output/
 *.log
 *.user
