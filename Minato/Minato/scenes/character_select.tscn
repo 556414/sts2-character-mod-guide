@@ -1,0 +1,71 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://Minato/images/charui/rasengan.jpg" id="1_art"]
+
+[sub_resource type="AtlasTexture" id="Atlas_main"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 1752, 986)
+filter_clip = true
+
+[sub_resource type="Gradient" id="SideShade"]
+offsets = PackedFloat32Array(0, 0.18, 0.42, 0.58, 0.9, 1)
+colors = PackedColorArray(0.012, 0.025, 0.062, 0.88, 0.017, 0.03, 0.066, 0.78, 0.014, 0.028, 0.065, 0.40, 0.014, 0.028, 0.065, 0, 0.014, 0.028, 0.065, 0, 0, 0, 0, 0.12)
+
+[sub_resource type="GradientTexture2D" id="Side"]
+gradient = SubResource("SideShade")
+width = 512
+height = 4
+fill_to = Vector2(1, 0)
+
+[sub_resource type="Gradient" id="FooterShade"]
+offsets = PackedFloat32Array(0, 0.16, 0.55, 0.83, 1)
+colors = PackedColorArray(0.014, 0.028, 0.065, 0.2, 0.014, 0.028, 0.065, 0, 0.014, 0.028, 0.065, 0, 0.014, 0.028, 0.065, 0.45, 0.014, 0.028, 0.065, 0.81)
+
+[sub_resource type="GradientTexture2D" id="Bottom"]
+gradient = SubResource("FooterShade")
+width = 4
+height = 512
+fill_to = Vector2(0, 1)
+
+[node name="MinatoSelectBackground" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+clip_contents = true
+
+[node name="Illustration" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Atlas_main")
+expand_mode = 1
+
+[node name="Shading" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Side")
+expand_mode = 1
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Bottom")
+expand_mode = 1

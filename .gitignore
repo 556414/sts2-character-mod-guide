@@ -11,6 +11,8 @@ obj/
 *.exe
 *.pck
 *.zip
+!/dist/Minato-v0.1.0.zip
+/output/
 *.log
 *.user
 *.nupkg

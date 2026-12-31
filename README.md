@@ -1,4 +1,14 @@
-# 《杀戮尖塔 2》独立角色 Mod 开发指南
+# 波风水门 · 黄色闪光
+
+《杀戮尖塔 2》独立角色 Mod，中文测试版 v0.1.0。命中三次留下飞雷神印记，接着用丝线从四个牌区选择下一张牌，每次续牌少花 1 费。
+
+**[下载水门安装包](https://github.com/556414/sts2-character-mod-guide/raw/refs/heads/feature/minato/dist/Minato-v0.1.0.zip)** · [安装与玩法](Minato/README.md) · [完整卡组](docs/水门卡组设计-飞雷神印记与丝线.md) · [开发指南主分支](https://github.com/556414/sts2-character-mod-guide/tree/main)
+
+适配 Windows Steam public-beta v0.115.0，依赖 BaseLib 3.4.10。关闭游戏，把安装包中的 `Minato` 文件夹解压到游戏的 `mods` 目录，然后在模组列表中启用 BaseLib 和波风水门。源码构建使用 [Build-Minato.ps1](Build-Minato.ps1)，详见[构建说明](Minato/README.md#源码构建)。
+
+<img src="Minato/Minato/images/battle.png" alt="水门的背身待机姿势" width="215"> <img src="Minato/Minato/images/attack.png" alt="水门持苦无突刺" width="310">
+
+## 《杀戮尖塔 2》独立角色 Mod 开发指南
 
 用 Windows、C# 和 BaseLib 从零建立一个独立角色工程。先用占位资源完成编译和打包，再替换角色内容。本文以 `ExampleChar` 为例，换一个工程名就能开始开发其他角色。
 
@@ -19,7 +29,7 @@
 | [Alchyr 角色模板](https://www.nuget.org/packages/Alchyr.Sts2.Templates/2.5.4) | 2.5.4 | 通过下方命令安装 |
 | [BaseLib](https://www.nuget.org/packages/Alchyr.Sts2.BaseLib/3.4.10) / [ModAnalyzers](https://www.nuget.org/packages/Alchyr.Sts2.ModAnalyzers/0.2.2) | 3.4.10 / 0.2.2 | 脚本固定编译依赖，首次还原需能访问 NuGet 或本地包缓存 |
 
-运行游戏还需在测试环境单独安装并启用 [BaseLib](https://github.com/Alchyr/BaseLib-StS2/releases/tag/v3.4.10)。NuGet 只解决编译依赖。仓库内没有游戏文件、SDK、编辑器、角色图片或存档。
+运行游戏还需在测试环境单独安装并启用 [BaseLib](https://github.com/Alchyr/BaseLib-StS2/releases/tag/v3.4.10)。NuGet 只解决编译依赖。此分支包含水门工程和安装包，不含游戏本体、SDK、编辑器或存档。
 
 ## 第一次构建
 

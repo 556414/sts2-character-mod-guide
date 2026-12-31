@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://Minato/images/battle.png" id="1_idle"]
+
+[node name="MinatoShop" type="Node2D"]
+
+[node name="Visuals" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(29, -117)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("1_idle")
