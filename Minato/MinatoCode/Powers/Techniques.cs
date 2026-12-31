@@ -163,23 +163,11 @@ public sealed class NinjaR22 : MinatoPower
 
 public sealed class NinjaR25 : MinatoPower
 {
-    private bool _keepBlock;
-
-    public override Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        if (side == CombatSide.Player && participants.Contains(Owner))
-            _keepBlock = !CombatManager.Instance.History.CardPlaysStarted.Any(e =>
-                e.Actor == Owner && e.HappenedThisTurn(CombatState) && e.CardPlay.Card.Type == CardType.Attack);
-        return Task.CompletedTask;
-    }
-
-    public override bool ShouldClearBlock(Creature creature) => creature != Owner || !_keepBlock;
+    public override bool ShouldClearBlock(Creature creature) => creature != Owner;
 
     public override async Task AfterPreventingBlockClear(AbstractModel preventer, Creature creature)
     {
         if (creature != Owner || preventer != this) return;
-        _keepBlock = false;
         int excess = Owner.Block - Amount;
         if (excess > 0)
             await CreatureCmd.LoseBlock(new ThrowingPlayerChoiceContext(), Owner, excess, Owner);

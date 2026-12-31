@@ -151,7 +151,10 @@ public abstract partial class MinatoCard
             case "S06": await Hit(marked ? V(12, 15) : V(6, 9)); break;
             case "C01": await Hit(V(7, 10)); await DrawCards(1); break;
             case "C02": await Guard(V(5, 7)); await Hit(V(5, 7)); break;
-            case "C03": await Sweep(V(3, 4), 2); break;
+            case "C03":
+                await Sweep(V(5, 7));
+                if (marks.Count > 0) await DrawCards(1);
+                break;
             case "C04": await Hit(V(7, 10)); await MoveOne(Zone(Discard), PileType.Draw); break;
             case "C05":
                 await DrawCards(V(1, 2));
@@ -168,18 +171,25 @@ public abstract partial class MinatoCard
             case "C10":
                 await Thread(Hand); RandomThread(Zone(PileType.Draw)); RandomThread(Zone(Discard)); break;
             case "C11": await Hit(7); if (marked) await Buff<VulnerablePower>(enemy, V(1, 2)); break;
-            case "C12": await Guard(V(14, 17) + (marks.Count > 0 ? 5 : 0)); break;
+            case "C12":
+                await Guard(V(14, 17) + (marks.Count > 0 ? 5 : 0));
+                if (!self.HasPower<Conduction>()) await Buff<Conduction>(self, 1);
+                break;
             case "C13": await Hit(V(13, 16)); if (!marked) await Hit(V(4, 5)); break;
             case "C14":
                 await Hit(V(13, 17));
                 if (enemy!.IsDead) await Sweep(V(9, 12));
                 break;
-            case "C15": await Hit(V(7, 10)); if (marked) await Thread(Hand); break;
+            case "C15": await Hit(7); if (marked) await Thread(Hand, V(1, 2)); break;
             case "C16":
                 var attacking = Threat(enemy!);
                 await Hit(V(8, 11)); if (attacking) await Guard(V(5, 7)); break;
             case "C17": await Guard(V(8, 11)); await MoveOne(Zone(Hand), PileType.Draw, true); break;
-            case "C18": await Guard(V(3, 4) * (foes.Count(Threat) >= 2 ? 2 : 1)); break;
+            case "C18":
+                await Guard(V(3, 5));
+                if (await Pick(Zone(Hand).Where(Weave.Eligible), "retreat", true) is { } retreat && Weave.Add(retreat))
+                    await CardCmd.Discard(ctx, new[] { retreat });
+                break;
             case "C19":
                 await Guard(V(6, 9));
                 if (await Pick(Zone(Hand), "retain") is { } kept) CardCmd.ApplySingleTurnRetain(kept);

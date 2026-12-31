@@ -81,7 +81,7 @@ public static class Weave
 
     public static bool Has(CardModel card) => Threads.TryGetValue(card, out _);
     public static bool Eligible(CardModel card) =>
-        card.IsMutable && InZone(card) && card.Type is CardType.Attack or CardType.Skill &&
+        card.IsMutable && InZone(card) && card.Type is CardType.Attack or CardType.Skill or CardType.Power &&
         !card.EnergyCost.CostsX && !card.HasStarCostX && card.EnergyCost.Canonical >= 0 &&
         !card.Keywords.Contains(CardKeyword.Unplayable) && !Derived(card) &&
         !Has(card) && !Playing.TryGetValue(card, out _) && State(card.Owner)?.Played.Contains(card) != true;

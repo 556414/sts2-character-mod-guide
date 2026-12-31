@@ -18,7 +18,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 using Hero=Minato.MinatoCode.Character.Minato;
 
-public class Verify {
+public partial class Verify {
  public static int Main(string[] args) {
     AssemblyLoadContext.Default.Resolving += (ctx,n)=>{
        string file=n.Name=="Minato"?args[2]:n.Name=="BaseLib"?args[1]:Path.Combine(args[0],n.Name+".dll");
@@ -61,6 +61,9 @@ public class Verify {
     Console.WriteLine(NinjaProbe.Probe());
     TestCards();Console.WriteLine("PASS cross-pile continuation costs and cut-off on final assembly");
     TestTexts(cardTypes);
+    FeedbackChecks();
+    ConductionChecks();
+    SilkChecks();
  }
  static void Check(bool ok,string message)=>Require(ok,message);
  static void TestCards(){

@@ -1,6 +1,6 @@
 # 波风水门 · 黄色闪光
 
-《杀戮尖塔 2》角色 Mod v0.1.0，中文测试版。目标游戏版本为 Windows Steam public-beta v0.115.0，依赖 BaseLib 3.4.10。安装包未附游戏和 BaseLib。
+《杀戮尖塔 2》角色 Mod v0.1.1，中文测试版。目标游戏版本为 Windows Steam public-beta v0.115.0，依赖 BaseLib 3.4.10。安装包未附游戏和 BaseLib。
 
 ## 安装
 
@@ -25,7 +25,9 @@ Slay the Spire 2/
 水门有 70 点初始生命。开局 3 张打击、3 张防御，另有电光火石、瞬身之术、命运的红线和螺旋丸各 1 张。
 
 - 同一敌人累计命中 3 次后获得飞雷神印记。试着先用「电光火石」打两下，再用「打击」挂印，随后「螺旋丸」就能打出 12 点基础伤害。
-- 已连线的牌带有「丝·」前缀。打出第一张后，可从四个牌区任选下一张，每张续牌各减 1 费，最低 0 费。跳过就会清掉这一组的剩余丝线。需要改目标时可取消瞄准重选。
+- 定费攻击牌、技能牌和能力牌都能连线。已连线的牌带有「丝·」前缀，查看抽牌堆、弃牌堆或消耗牌堆时还有金色「丝线」标记。打出第一张后，可从四个牌区任选下一张，每张续牌各减 1 费，最低 0 费。跳过就会清掉这一组的剩余丝线。需要改目标时可取消瞄准重选。
+- 「掩护撤退」可以给一张手牌连线并弃掉。先给另一张手牌连线，再打出它，就能从弃牌堆接打。
+- 「飞雷神·导雷」完全格挡整轮攻击后，将实际挡下的攻击伤害总和反弹给每个带有自己印记的敌人。无人攻击或分身代受时不反弹。
 - 「影分身」「螺旋天光极锐闪·二式」「影分身·换位」都可以召唤分身。至多保留 1 个。分身在场时加击使敌人多受 50% 伤害，螺旋丸伤害再翻倍。先扣本体格挡，再为一次攻击抽签，分身接下的攻击不会继续伤到本体。
 - 「九喇嘛连结·连续追打」建议最后出。三段各二选一，派生牌不进奖励或商店。完整出招或提前跳过都会结束回合，追打抽到的手牌保留。没有分身时可试 112，有分身时可试 121，需要格挡时可试 222。
 - 「仙人模式」基础 3 费，升级 2 费。下回合开始每回合获得 1 点力量、1 点敏捷和 1 点能量。
@@ -48,7 +50,7 @@ $env:STS2_BASELIB_DLL = 'D:\SteamLibrary\steamapps\workshop\content\2868840\3737
 .\Build-Minato.ps1
 ```
 
-脚本先编译和导出资源，再检查安装目录结构、双语文本和场景。设置了 BaseLib 路径时，还会执行游戏程序集测试。构建产物在 `output/mods/Minato`，安装包在 `output/Minato-v0.1.0.zip`，脚本不会写入游戏目录。仓库中的 `dist` 保存本次发布的安装包。
+脚本先编译和导出资源，再检查安装目录结构、双语文本和场景。设置了 BaseLib 路径时，还会执行游戏程序集测试。构建产物在 `output/mods/Minato`，安装包在 `output/Minato-v0.1.1.zip`，脚本不会写入游戏目录。仓库中的 `dist` 保存本次发布的安装包。
 
 - MinatoCode/Cards/Deck.cs 声明具体牌和获取途径，MinatoCard.cs 控制费用、升级、牌面和标签，Techniques.cs 处理牌效。
 - MinatoCode/Weave.cs 处理四牌区丝线、选敌、折扣和三段追打。
@@ -64,6 +66,7 @@ $env:STS2_BASELIB_DLL = 'D:\SteamLibrary\steamapps\workshop\content\2868840\3737
 | --- | --- |
 | CardModel.OnPlayWrapper、Hook.ModifyCardPlayResultLocation | 追踪连线与派生牌的结算。消耗堆中续打的牌返回消耗堆，追打派生牌结算后移出战斗。 |
 | CardEnergyCost.GetWithModifiers、CardModel.ShouldGlowGold、Title、GetDescriptionForPile | 仅对有丝线、折扣或追打选项的牌显示标记、费用和提示。 |
+| NGridCardHolder._Ready、OnCardReassigned、_ExitTree | 按实际卡牌绑定丝线标记。滚动复用卡槽时重新绑定，离开牌堆时解除监听。升级预览沿用原牌标记。 |
 | PotionModel.OnUseWrapper、CombatManager.SetReadyToEndTurn | 使用药水或结束回合会中断该玩家正在进行的连携。 |
 | CardCmd.AutoPlay、CardModel.CanPlay | 九喇嘛追打期间限制该玩家的自动出牌和普通手牌，其他玩家不受此限制。 |
 

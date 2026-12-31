@@ -1,4 +1,7 @@
 {
+  "MINATO-CONDUCTION.title": "飞雷神·导雷",
+  "MINATO-CONDUCTION.description": "下个敌方回合结束时，若你用格挡挡住了所有来袭的攻击，对每个带有你的飞雷神印记的敌人造成等同于挡下的攻击伤害总和的伤害。影分身代受不算格挡。",
+  "MINATO-CONDUCTION.smartDescription": "下个敌方回合结束时，若你用格挡挡住了所有来袭的攻击，对每个带有你的飞雷神印记的敌人造成等同于挡下的攻击伤害总和的伤害。影分身代受不算格挡。",
   "MINATO-NINJA_U11.title": "踏影游丝步太虚",
   "MINATO-NINJA_U11.description": "每回合首次通过丝线续打时，获得 5 点格挡。",
   "MINATO-NINJA_U11.smartDescription": "每回合首次通过丝线续打时，获得 {Amount} 点格挡。",
@@ -48,8 +51,8 @@
   "MINATO-NINJA_R24.description": "每回合首次连续打出同组第 3 张丝线牌后，抽 2 张牌。随机给其中 1 张合格牌赋予丝线。",
   "MINATO-NINJA_R24.smartDescription": "每回合首次连打第 3 张丝线牌后，抽 2 张牌并将其中 1 张连线。升级后可自行指定。",
   "MINATO-NINJA_R25.title": "守护木叶",
-  "MINATO-NINJA_R25.description": "每回合结束时，若本回合没有打出攻击牌，将至多 12 点格挡保留到下回合，不会超过敌人行动后实际剩余的格挡。",
-  "MINATO-NINJA_R25.smartDescription": "每回合结束时，若本回合没有打出攻击牌，将至多 {Amount} 点格挡保留到下回合，不会超过敌人行动后实际剩余的格挡。",
+  "MINATO-NINJA_R25.description": "每回合将敌人行动后剩余的格挡保留到下回合，至多 12 点。",
+  "MINATO-NINJA_R25.smartDescription": "每回合将敌人行动后剩余的格挡保留到下回合，至多 {Amount} 点。",
   "MINATO-NINJA_M05.title": "忍者联军",
   "MINATO-NINJA_M05.description": "每回合首次施加印记时，全体玩家获得 5 点格挡。",
   "MINATO-NINJA_M05.smartDescription": "每回合首次施加印记时，全体玩家获得 {Amount} 点格挡。",
