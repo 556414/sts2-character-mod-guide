@@ -231,7 +231,8 @@ public static class Weave
             if (p.Finish)
             {
                 state.Stop();
-                await ResolveFinisher(context, p.Player, p.Card.IsUpgraded);
+                try { await ResolveFinisher(context, p.Player, p.Card.IsUpgraded); }
+                finally { Character.NinjaEffects.Form(p.Player.Creature); }
             }
             else if (p.Position == 1 && state.Played.Count != 0)
                 await Continue(context, p.Player, state);

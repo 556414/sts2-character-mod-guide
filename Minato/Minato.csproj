@@ -5,7 +5,7 @@
     </PropertyGroup>
     <PropertyGroup>
         <TargetFramework>net9.0</TargetFramework>
-        <Version>0.1.2</Version>
+        <Version>0.2.0</Version>
         <ModsPath>$(MSBuildProjectDirectory)/../output/mods/</ModsPath>
         <ImplicitUsings>true</ImplicitUsings>
         <Nullable>enable</Nullable> <!--Makes code analysis regarding null values stricter.-->

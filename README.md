@@ -1,12 +1,23 @@
 # 波风水门 · 黄色闪光
 
-《杀戮尖塔 2》独立角色 Mod，中文测试版 v0.1.2。命中三次留下飞雷神印记，接着用丝线从四个牌区选择下一张牌，每次续牌少花 1 费。
+《杀戮尖塔 2》独立角色 Mod，中文个人版 v0.2.0。命中三次留下飞雷神印记，接着用丝线从四个牌区选择下一张牌，每次续牌少花 1 费。
 
-**[下载水门安装包](https://github.com/556414/sts2-character-mod-guide/raw/refs/heads/feature/minato/dist/Minato-v0.1.2.zip)** · [安装与玩法](Minato/README.md) · [完整卡组](docs/水门卡组设计-飞雷神印记与丝线.md) · [开发指南主分支](https://github.com/556414/sts2-character-mod-guide/tree/main)
+**[下载水门 v0.2.0 安装包](https://github.com/556414/sts2-character-mod-guide/raw/refs/heads/feature/minato/dist/Minato-v0.2.0.zip)** · [安装与玩法](Minato/README.md) · [版本说明](docs/本地版说明-v0.2.0.md) · [完整卡组](docs/水门卡组设计-飞雷神印记与丝线.md) · [语音索引](docs/水门语音索引.md)
 
 适配 Windows Steam public-beta v0.115.0，依赖 BaseLib 3.4.10。关闭游戏，把安装包中的 `Minato` 文件夹解压到游戏的 `mods` 目录，然后在模组列表中启用 BaseLib 和波风水门。源码构建使用 [Build-Minato.ps1](Build-Minato.ps1)，详见[构建说明](Minato/README.md#源码构建)。
 
 <img src="Minato/Minato/images/battle.png" alt="水门的背身待机姿势" width="215"> <img src="Minato/Minato/images/attack.png" alt="水门持苦无突刺" width="310">
+
+## v0.2.0 金色攻击、专属遗物与战斗语音
+
+- 8 张单人金色攻击与 1 张联机金色攻击加入取牌、挂印、连线、召唤、群体防守或协作效果。84 种常规奖励中有 30 种能直接提供格挡。
+- 术式印章、玖辛奈的红绳结、修行水球和残影护额加入水门专属遗物池。
+- 106 张牌各有独立卡画。营地水门双腿着地，战斗有普通与尾兽形态。图鉴可按基础或升级版查牌。
+- 从玩家提供的五份录音剪出 97 段日语语音。106 张牌均有语音映射。击杀池包括 9 句奥义和胜利台词。可在 BaseLib 中调整音量、字幕、击杀台词与特效。
+
+**离线图鉴**　[下载本分支源码](https://github.com/556414/sts2-character-mod-guide/archive/refs/heads/feature/minato.zip)，完整解压后用浏览器打开 [`docs/水门卡牌图鉴.html`](docs/水门卡牌图鉴.html)。请保留同级的 `docs` 和 `Minato` 文件夹，方便图鉴加载卡画和语音。在攻击牌详情中点「模拟击杀」可试听技能与随机收尾台词。
+
+安装包 `Minato-v0.2.0.zip` 的 SHA-256 为 `B6CC66A47D539725F2037B8F49EEE9090E9E592BED87EF10458FC1B82E8AB301`。
 
 ## v0.1.2 格挡与消耗牌堆
 

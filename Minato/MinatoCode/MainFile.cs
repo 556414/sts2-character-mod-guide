@@ -1,4 +1,5 @@
 using System.Reflection;
+using BaseLib.Config;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
@@ -12,7 +13,11 @@ public partial class MainFile : Node
     public const string ModId = "Minato"; //Used for resource filepath
     public const string ResPath = $"res://{ModId}";
 
-    public static MegaCrit.Sts2.Core.Logging.Logger Logger { get; } = new(ModId, MegaCrit.Sts2.Core.Logging.LogType.Generic);
+    private static readonly Lazy<MegaCrit.Sts2.Core.Logging.Logger> Log = new(() =>
+        new(ModId, MegaCrit.Sts2.Core.Logging.LogType.Generic));
+    public static MegaCrit.Sts2.Core.Logging.Logger Logger => Log.Value;
+
+    internal static bool InGame { get; private set; }
 
     public static void Initialize()
     {
@@ -24,5 +29,8 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
 
         harmony.PatchAll(assembly);
+        InGame = true;
+        try { ModConfigRegistry.Register(ModId, new MinatoOptions()); }
+        catch (Exception e) { Logger.Warn($"Settings unavailable, using built-in defaults. {e.Message}"); }
     }
 }

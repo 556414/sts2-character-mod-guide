@@ -25,7 +25,6 @@ public sealed class ShadowDouble : MinatoPower
     private bool _committingDamage;
 
     public override PowerStackType StackType => PowerStackType.Single;
-    protected override string IconName => "shadow";
 
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
@@ -117,7 +116,6 @@ public sealed class ShadowDouble : MinatoPower
 
 public sealed class Pincer : MinatoPower
 {
-    protected override string IconName => "shadow";
     public override PowerStackType StackType => PowerStackType.Single;
     // Represents a live shadow, not a timed debuff that can be cleansed separately.
     public override PowerType Type => PowerType.None;

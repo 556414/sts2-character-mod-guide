@@ -1,13 +1,13 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://Minato/images/battle.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://Minato/images/rest.png" id="1_idle"]
 
 [node name="MinatoRest" type="Node2D"]
 
 [node name="Visuals" type="Sprite2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(30, -123)
-scale = Vector2(0.168, 0.168)
+position = Vector2(6, -109)
+scale = Vector2(0.17, 0.17)
 texture = ExtResource("1_idle")
 
 [node name="ControlRoot" type="Control" parent="."]
@@ -15,8 +15,8 @@ mouse_filter = 2
 
 [node name="Hitbox" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
-offset_left = -44.0
-offset_top = -244.0
-offset_right = 96.0
+offset_left = -92.0
+offset_top = -219.0
+offset_right = 104.0
 offset_bottom = 0.0
 mouse_filter = 2

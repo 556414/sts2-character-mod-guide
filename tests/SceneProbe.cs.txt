@@ -1,0 +1,158 @@
+using Godot;
+using System;
+using System.IO;
+using System.Reflection;
+using System.Runtime.Loader;
+
+public partial class Probe : Node
+{
+    public override async void _Ready()
+    {
+        try {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static;
+            string data = Path.Combine(System.Environment.GetEnvironmentVariable("STS2_GAME_DIR"),"data_sts2_windows_x86_64");
+            var context = AssemblyLoadContext.GetLoadContext(GetType().Assembly);
+            context.Resolving += (ctx,id)=>{
+                string path = id.Name == "BaseLib" ? System.Environment.GetEnvironmentVariable("STS2_BASELIB_DLL") : Path.Combine(data,id.Name+".dll");
+                return id.Name == "GodotSharp" ? typeof(Node).Assembly : File.Exists(path)?ctx.LoadFromAssemblyPath(path):null;
+            };
+            var game=context.LoadFromAssemblyPath(Path.Combine(data,"sts2.dll"));
+            var mod=context.LoadFromAssemblyPath(System.Environment.GetEnvironmentVariable("BADGE_DLL"));
+            var grid=game.GetType("MegaCrit.Sts2.Core.Nodes.Cards.Holders.NGridCardHolder",true);
+            var card=game.GetType("MegaCrit.Sts2.Core.Nodes.Cards.NCard",true);
+            var holder=(Control)Activator.CreateInstance(grid);
+            var node=(Control)Activator.CreateInstance(card);
+            grid.BaseType.GetProperty("CardNode",flags).SetValue(holder,node);
+            card.GetField("_visibility",flags).SetValue(node,Enum.ToObject(game.GetType("MegaCrit.Sts2.Core.Entities.UI.ModelVisibility"),1));
+            // Isolated Godot anchors. Steam and save services stay offline.
+            var plaque=new NinePatchRect{Name="TypePlaque", Size=new Vector2(110,42)};
+            var title=new Label{Name="TitleLabel"};
+            foreach (var c in new Control[]{plaque,title}) {node.AddChild(c); c.Owner=node; c.UniqueNameInOwner=true;}
+            var method=mod.GetType("Minato.MinatoCode.ThreadBadge",true).GetMethod("Render",flags);
+            void Show(bool on) => method.Invoke(null,new object[]{holder,on,false});
+            Show(true);
+            Label badge=plaque.GetNode<Label>("MinatoThread");
+            GD.Print("Created: ",badge.Text," geometry ",badge.GetRect()," theme font size ",badge.GetThemeFontSize("font_size"));
+            if(!badge.Visible || badge.Text!="丝线" || badge.Size.X<90 || badge.Size.Y<40 || badge.Position.Y>=0 || badge.MouseFilter!=Control.MouseFilterEnum.Ignore) throw new Exception("bad badge layout");
+            Show(false);
+            if(badge.Visible)throw new Exception("did not hide");
+            Show(true);
+            if(plaque.GetChildCount()!=1 || !badge.Visible) throw new Exception("reuse failed");
+            GD.Print("PASS actual release badge creation, placement, hide and reuse");
+            holder.Free();node.Free();
+            string pck=Path.ChangeExtension(System.Environment.GetEnvironmentVariable("BADGE_DLL"),".pck");
+            if (!ProjectSettings.LoadResourcePack(pck,true)) throw new Exception("Mount failed");
+            var bank=mod.GetType("Minato.MinatoCode.Character.BattleVoice",true).GetMethod("Play",flags);
+            var fx=mod.GetType("Minato.MinatoCode.Character.NinjaEffects",true);
+            var anim=fx.GetMethod("ChangeSprites",flags);
+            var emit=fx.GetMethod("Emit",flags);
+            var room = new Control { Name="MockArena", Size=new Vector2(1920,1080) };
+            AddChild(room);
+            var scene=GD.Load<PackedScene>("res://Minato/scenes/battle.tscn").Instantiate<Node2D>();
+            room.AddChild(scene);
+            var player=scene.GetNode<AnimationPlayer>("AnimationPlayer");
+            void Test(bool value,string msg){ if (!value) throw new Exception(msg); }
+            foreach(bool gold in new[]{false,true,false}){
+                anim.Invoke(null,new object[]{scene,gold});
+                foreach(var pair in new[]{("Idle","Idle"),("Cast","Channel"),("Attack","Thrust"),("Hit","Idle")}){
+                    player.Play(pair.Item1); player.Advance(.15);
+                    var sprite=scene.GetNode<Sprite2D>("Visuals/"+pair.Item2);
+                    Test(sprite.Visible && sprite.Texture.ResourcePath.Contains("chakra")==gold,pair.Item2+" texture");
+                    var img=sprite.Texture.GetImage();
+                    if(img.IsCompressed()) img.Decompress();
+
+                    int row=0;
+                    for(int y=img.GetHeight()-1;y>0 && row==0;y--)for(int x=0;x<img.GetWidth();x++) if(img.GetPixel(x,y).A>.5f){row=y;break;}
+                    var height=(row-img.GetHeight()*.5f)*sprite.Scale.Y+sprite.Position.Y;
+                    Test(Math.Abs(height)<12,$"{pair.Item2} not grounded. y={height}");
+                    player.Advance(.8);
+                    Test(!scene.GetNode<Sprite2D>("Visuals/Channel").Visible,"lingering orb");
+                }
+            }
+            GD.Print("PASS normal and chakra sprites, casting, thrust, interrupted actions and return to idle");
+            var pos=new Vector2(260,320);
+            bool Speak(string id,int priority,float volume=.25f,bool subtitles=true) => (bool)bank.Invoke(null,new object[]{room,pos,id,priority,false,volume,subtitles});
+            Test(!Speak("R27",2,0,false),"mute ignored");
+            Test(Speak("S06",0),"cannot play S06");
+            var voice=room.GetNode<AudioStreamPlayer>("MinatoVoice");
+            var label=room.GetNode<Label>("MinatoLine");
+            GD.Print("Voice ",voice.Stream.ResourcePath," @ ",voice.VolumeDb," dB, subtitle ",label.Text," ",label.GetRect());
+            Test(voice.Playing && voice.Stream.ResourcePath.EndsWith("rasengan.wav") && label.Text=="螺旋丸！" && label.Size.Y>24 && label.MouseFilter==Control.MouseFilterEnum.Ignore,"voice or subtitle");
+            Test(!Speak("S01",0),"missing throttle");
+            Test(Speak("kill",4),"no queued finishing line");
+            Test(!Speak("kill",4) && !Speak("win",3) && !Speak("narrow",3),"double kill / victory overlap");
+            Test(voice.Stream.ResourcePath.EndsWith("rasengan.wav") && voice.Playing,"kill cut off the skill");
+            await ToSignal(GetTree().CreateTimer(1.22),SceneTreeTimer.SignalName.Timeout);
+            var catalog=System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://Minato/audio/voice.json")).RootElement;
+            var possibles=new System.Collections.Generic.HashSet<string>();
+            foreach(var key in catalog.GetProperty("Cues").GetProperty("kill").EnumerateArray()) possibles.Add(key.GetString());
+            var previous=Path.GetFileNameWithoutExtension(voice.Stream.ResourcePath);
+            Test(possibles.Contains(previous) && voice.Playing,"kill did not follow skill "+previous);
+            Test(!Speak("kill",4) && !Speak("win",3),"finish interrupted");
+            GD.Print("PASS S06 => ",previous," with no overlap, duplicate, or extra victory line");
+            Test(Speak("lose",5) && voice.Stream.ResourcePath.EndsWith("defeat.wav"),"defeat priority");
+            var before=room.GetChildCount();
+            foreach(var kind in new[]{"mark","spend","orb","beast","flash","thread","return","guard","fox"})
+                emit.Invoke(null,new object[]{room,pos,new Vector2(1120,360),kind,.01});
+            Test(room.GetChildCount()==before+9,"missing effect");
+            await ToSignal(GetTree().CreateTimer(1.35), SceneTreeTimer.SignalName.Timeout);
+            GD.Print("Remaining children: ",room.GetChildCount());
+            Test(room.GetChildCount()==2 && !voice.Playing,"effect/subtitle lifetime");
+            Test(Speak("R11",2,0,true) && !voice.Playing,"caption only");
+            Test(room.GetNode<Label>("MinatoLine").Text=="太慢了！","R11 caption");
+            GD.Print("PASS 9 combat effects, tween cleanup, subtitles, voice selection, throttle, priorities, audio mute");
+            var examples=new System.Collections.Generic.HashSet<string>();
+            for(int i=0; i<32; i++)
+            {
+                var arena=new Control{Size=room.Size};
+                AddChild(arena);
+                bool Act(string key,int p,bool follow=false)=> (bool)bank.Invoke(null,new object[]{arena,pos,key,p,follow,.32f,true});
+                Test(Act("kill",4),"silent kill in new room");
+                var speaker=arena.GetNode<AudioStreamPlayer>("MinatoVoice");
+                var spoken=Path.GetFileNameWithoutExtension(speaker.Stream.ResourcePath);
+                Test(possibles.Contains(spoken) && previous!=spoken,"consecutive or unknown finisher");
+                Test(arena.GetNode<Label>("MinatoLine").Text==catalog.GetProperty("Lines").GetProperty(spoken).GetString(),"caption mismatch");
+                Test(!Act("win",3) && !Act("R09",2) && !Act("kill",4),"multiple simultaneous lines");
+                previous=spoken;
+                examples.Add(spoken);
+                arena.Free();
+            }
+            GD.Print("PASS 32 randomized kills without adjacent repeats, ",examples.Count," distinct");
+            foreach(var entry in catalog.GetProperty("Cues").EnumerateObject())
+            {
+                if(entry.Name.Length!=3 || !Char.IsDigit(entry.Name[1])) continue;
+                var arena=new Control{Size=room.Size};
+                AddChild(arena);
+                bool Act(string k,int p)=> (bool)bank.Invoke(null,new object[]{arena,pos,k,p,true,.35f,true});
+                Test(Act(entry.Name,2),"silent technique "+entry.Name);
+                var speaker=arena.GetNode<AudioStreamPlayer>("MinatoVoice");
+                string expected = entry.Name is "S01" or "S02" ? "chance" : entry.Value[0].GetString();
+                Test(Path.GetFileNameWithoutExtension(speaker.Stream.ResourcePath)==expected,"wrong technique "+entry.Name);
+                Test(Act("kill",4) && !Act("win",3),"queued kill");
+                if(entry.Name=="R04")Test(Act("lose",5),"death must cancel pending kill");
+                arena.Free();
+            }
+            GD.Print("PASS all 106 skill mappings during follow-up, death priority and room disposal");
+            var dir=ProjectSettings.GlobalizePath("user://Minato/voice/");
+            Directory.CreateDirectory(dir);
+            var sample=Path.Combine(dir,"S06.wav"); var caption=Path.ChangeExtension(sample,".txt");
+            using (var dataOut=new BinaryWriter(File.Create(sample)))
+            {
+                dataOut.Write("RIFF"u8);dataOut.Write(16036);dataOut.Write("WAVEfmt "u8);dataOut.Write(16);
+                dataOut.Write((short)1);dataOut.Write((short)1);dataOut.Write(32000);dataOut.Write(64000);
+                dataOut.Write((short)2);dataOut.Write((short)16);dataOut.Write("data"u8);dataOut.Write(16000);dataOut.Write(new byte[16000]);
+            }
+            File.WriteAllText(caption,"自定义字幕");
+            var custom=new Control{Size=room.Size};
+            AddChild(custom);
+            Test((bool)bank.Invoke(null,new object[]{custom,pos,"S06",2,false,.33f,true}),"override");
+            Test(custom.GetNode<Label>("MinatoLine").Text=="自定义字幕" &&
+                Math.Abs(custom.GetNode<AudioStreamPlayer>("MinatoVoice").Stream.GetLength()-.25)<.03,"override length or caption");
+            File.Delete(sample); File.Delete(caption); custom.Free();
+            GD.Print("PASS local WAV and subtitle overrides");
+            room.QueueFree();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            GetTree().Quit(0);
+        } catch (Exception e) {GD.Print("FAIL ", e.ToString());GetTree().Quit(1);}
+    }
+}

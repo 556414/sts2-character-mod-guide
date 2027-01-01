@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using Minato.MinatoCode.Cards;
+using Minato.MinatoCode.Relics;
+using Minato.MinatoCode.Character;
 
 namespace Minato.MinatoCode.Powers;
 
@@ -37,6 +39,7 @@ public static class Ninja
         if (Find<FlightCounter>(p, target) is { } counter) await PowerCmd.Remove(counter);
         await PowerCmd.Apply<FlightMark>(ctx, target, 1, p.Creature, card);
         if (!Marked(p, target)) return;
+        NinjaEffects.Impact(p.Creature, target, "mark");
         if (p.Creature.GetPower<NinjaU12>() is { } flash && flash.TryUse())
             await CardPileCmd.Draw(ctx, flash.Amount, p);
         if (p.Creature.GetPower<NinjaM05>() is { } alliance && alliance.TryUse())
@@ -50,6 +53,8 @@ public static class Ninja
         var self = p.Creature;
         if (!target.IsAlive || Find<FlightMark>(p, target) is not { } mark) return;
         await PowerCmd.Remove(mark);
+        NinjaEffects.Impact(self, target, "spend");
+        if (p.GetRelic<FormulaStamp>() is { } stamp) await stamp.OnMarkSpent();
         self.GetPower<NinjaA02>()?.Reserve(card, target);
         if (self.GetPower<NinjaR20>() is { } fourth && fourth.TryUse())
             await Growth(ctx, self, fourth.Amount, card);
@@ -74,12 +79,14 @@ public static class Ninja
         }
     }
 
-    public static async Task Summon(PlayerChoiceContext ctx, CardModel card)
+    public static Task Summon(PlayerChoiceContext ctx, CardModel card) => SummonFor(ctx, card.Owner, card);
+
+    internal static async Task SummonFor(PlayerChoiceContext ctx, Player player, CardModel? card)
     {
-        var self = card.Owner.Creature;
+        var self = player.Creature;
         if (!self.HasPower<ShadowDouble>())
             await PowerCmd.Apply<ShadowDouble>(ctx, self, 1, self, card);
-        if (!HasClone(card.Owner)) return;
+        if (!HasClone(player)) return;
         foreach (var enemy in self.CombatState!.Enemies.Where(c => c.IsAlive && !c.HasPower<Pincer>()).ToArray())
             await PowerCmd.Apply<Pincer>(ctx, enemy, 1, self, card);
     }
@@ -156,7 +163,6 @@ public static class Ninja
 // Match the game's InstancedPerApplier display convention for player-specific marks.
 public abstract class PersonalMark : MinatoPower
 {
-    protected override string IconName => "mark";
     public override PowerType Type => PowerType.None;
     public override PowerInstanceType InstanceType => PowerInstanceType.InstancedPerApplier;
     protected override bool IsVisibleInternal => Applier == null || LocalContext.IsMe(Applier);

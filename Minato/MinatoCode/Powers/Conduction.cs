@@ -12,7 +12,6 @@ public sealed class Conduction : MinatoPower
 {
     private int _blocked;
     private bool _breached;
-    protected override string IconName => "mark";
     public override PowerStackType StackType => PowerStackType.Single;
 
     public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target,
@@ -41,6 +40,7 @@ public sealed class Conduction : MinatoPower
             self.CombatState is not { } combat) return;
 
         var targets = combat.HittableEnemies.Where(enemy => Ninja.Marked(player, enemy)).ToArray();
+        foreach (var target in targets.Take(6)) Character.NinjaEffects.Impact(self, target, "return");
         if (targets.Length > 0)
             await CreatureCmd.Damage(choiceContext, targets, damage, ValueProp.Unpowered, self);
     }

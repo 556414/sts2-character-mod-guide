@@ -1,5 +1,17 @@
 {
   "MINATO-FLYING_KUNAI.title": "飞雷神苦无",
   "MINATO-FLYING_KUNAI.description": "对同一敌人累计命中 3 次后，施加[gold]飞雷神印记[/gold]。多段攻击逐次计数。",
-  "MINATO-FLYING_KUNAI.flavor": "苦无落地之前，黄色的闪光已到了身后。"
+  "MINATO-FLYING_KUNAI.flavor": "苦无落地之前，黄色的闪光已到了身后。",
+  "MINATO-FORMULA_STAMP.title": "术式印章",
+  "MINATO-FORMULA_STAMP.description": "每回合首次消耗[gold]飞雷神印记[/gold]时，获得 4 点[gold]格挡[/gold]。",
+  "MINATO-FORMULA_STAMP.flavor": "印泥已干，刻下的坐标仍在。",
+  "MINATO-CRIMSON_KNOT.title": "玖辛奈的红绳结",
+  "MINATO-CRIMSON_KNOT.description": "每回合首次用[gold]丝线[/gold]续打后，抽 1 张牌。",
+  "MINATO-CRIMSON_KNOT.flavor": "那天，他沿着一缕缕红发找到了她。",
+  "MINATO-WATER_BALLOON.title": "修行水球",
+  "MINATO-WATER_BALLOON.description": "每场战斗中，每打出 2 张[gold]螺旋丸[/gold]类牌，获得 1 点[gold]能量[/gold]。",
+  "MINATO-WATER_BALLOON.flavor": "让水朝不同的方向旋转。直到气球破裂为止。",
+  "MINATO-ECHO_HEADBAND.title": "残影护额",
+  "MINATO-ECHO_HEADBAND.description": "你的第 2 回合开始时，召唤[gold]影分身[/gold]。已有分身则获得 8 点[gold]格挡[/gold]。",
+  "MINATO-ECHO_HEADBAND.flavor": "系带掠过额头，身后的他也做了同样的动作。"
 }

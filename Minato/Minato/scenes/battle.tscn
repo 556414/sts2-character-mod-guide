@@ -1,9 +1,10 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Texture2D" path="res://Minato/images/battle.png" id="1_idle"]
 [ext_resource type="Texture2D" path="res://Minato/images/attack.png" id="2_attack"]
 [ext_resource type="Texture2D" path="res://Minato/images/charui/flash.png" id="3_flash"]
 [ext_resource type="Texture2D" path="res://Minato/images/charui/aura.png" id="4_aura"]
+[ext_resource type="Texture2D" path="res://Minato/images/cast.png" id="5_cast"]
 
 [sub_resource type="Animation" id="Anim_RESET"]
 resource_name = "RESET"
@@ -79,6 +80,18 @@ tracks/5/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visuals/Channel:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
 }
 
 [sub_resource type="Animation" id="Anim_Idle"]
@@ -157,6 +170,18 @@ tracks/5/keys = {
 "update": 0,
 "values": [0]
 }
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visuals/Channel:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
 
 [sub_resource type="Animation" id="Anim_Relaxed"]
 resource_name = "Relaxed"
@@ -233,6 +258,18 @@ tracks/5/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visuals/Channel:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
 }
 
 [sub_resource type="Animation" id="Anim_Attack"]
@@ -322,6 +359,18 @@ tracks/6/keys = {
 "update": 0,
 "values": [Vector2(96, -177), Vector2(173, -170), Vector2(173, -170), Vector2(10, -154)]
 }
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Visuals/Channel:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
 
 [sub_resource type="Animation" id="Anim_Cast"]
 resource_name = "Cast"
@@ -333,10 +382,10 @@ tracks/0/path = NodePath("Visuals/Idle:visible")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0, 0.075, 0.395),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [true]
+"values": [true, false, true]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -408,7 +457,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.2, 0.265, 0.44),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(83, -193), Vector2(102, -187), Vector2(131, -178), Vector2(202, -160)]
+"values": [Vector2(100, -163), Vector2(115, -166), Vector2(138, -161), Vector2(213, -152)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -421,6 +470,18 @@ tracks/7/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [0, 3.9]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Visuals/Channel:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.075, 0.395),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
 }
 
 [sub_resource type="Animation" id="Anim_Hit"]
@@ -497,6 +558,18 @@ tracks/5/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visuals/Channel:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
 }
 
 [sub_resource type="Animation" id="Anim_Dead"]
@@ -581,6 +654,18 @@ tracks/6/path = NodePath("ShadowDouble:visible")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Visuals/Channel:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
@@ -674,6 +759,18 @@ tracks/6/keys = {
 "update": 0,
 "values": [Vector2(29, -147)]
 }
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Visuals/Channel:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
 
 [sub_resource type="AnimationLibrary" id="Animations"]
 _data = {
@@ -719,6 +816,12 @@ visible = false
 position = Vector2(0, -123)
 scale = Vector2(0.205, 0.205)
 texture = ExtResource("2_attack")
+
+[node name="Channel" type="Sprite2D" parent="Visuals"]
+visible = false
+position = Vector2(20, -109)
+scale = Vector2(0.298, 0.298)
+texture = ExtResource("5_cast")
 
 [node name="Flash" type="Sprite2D" parent="."]
 modulate = Color(1, 1, 1, 0)

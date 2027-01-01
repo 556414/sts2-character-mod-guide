@@ -37,6 +37,7 @@ public partial class Verify
         hitCount += count;
         feedbackDamage += (decimal)AccessTools.Field(typeof(AttackCommand), "_damagePerHit").GetValue(__instance) * count;
         isSweep = __instance.IsMultiTargeted;
+        if (__instance.IsSingleTargeted) chosenTargets.Add(__instance.SingleTarget);
         duringHit?.Invoke();
         __result = Task.FromResult(__instance);
         return false;

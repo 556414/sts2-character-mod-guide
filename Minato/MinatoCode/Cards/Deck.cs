@@ -321,7 +321,7 @@ public sealed class TechniqueR02() : MinatoCard("R02", 2, CardType.Skill, CardRa
 public sealed class TechniqueR03() : MinatoCard("R03", 2, CardType.Power, CardRarity.Rare, TargetType.Self);
 
 // 飞雷神·二段
-public sealed class TechniqueR04() : MinatoCard("R04", 3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy);
+public sealed class TechniqueR04() : MinatoCard("R04", 1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy);
 
 // 九喇嘛连结
 public sealed class TechniqueR05() : MinatoCard("R05", 2, CardType.Power, CardRarity.Rare, TargetType.Self);
@@ -330,13 +330,13 @@ public sealed class TechniqueR05() : MinatoCard("R05", 2, CardType.Power, CardRa
 public sealed class TechniqueR06() : MinatoCard("R06", 2, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies);
 
 // 螺旋天光极锐斩空闪壹式
-public sealed class TechniqueR07() : MinatoCard("R07", 3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy);
+public sealed class TechniqueR07() : MinatoCard("R07", 2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy);
 
 // 飞雷神·尾兽连丸
-public sealed class TechniqueR08() : MinatoCard("R08", 3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy);
+public sealed class TechniqueR08() : MinatoCard("R08", 2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy);
 
 // 尾兽玉
-public sealed class TechniqueR09() : MinatoCard("R09", 3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies);
+public sealed class TechniqueR09() : MinatoCard("R09", 2, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies);
 
 // 螺旋闪光超轮舞吼参式
 public sealed class TechniqueR10() : MinatoCard("R10", 0, CardType.Attack, CardRarity.Rare, TargetType.RandomEnemy);

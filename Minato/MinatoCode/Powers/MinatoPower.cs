@@ -8,7 +8,14 @@ namespace Minato.MinatoCode.Powers;
 
 public abstract class MinatoPower : CustomPowerModel
 {
-    protected virtual string IconName => "power";
+    private string IconName
+    {
+        get
+        {
+            var name = GetType().Name;
+            return (name.StartsWith("Ninja", StringComparison.Ordinal) ? name[5..] : name).ToLowerInvariant();
+        }
+    }
     public override string CustomPackedIconPath => $"res://Minato/images/powers/{IconName}.png";
     public override string CustomBigIconPath => $"res://Minato/images/powers/big/{IconName}.png";
     public override PowerType Type => PowerType.Buff;

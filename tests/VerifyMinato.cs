@@ -40,6 +40,10 @@ public partial class Verify {
     foreach(var t in types) {try{ModelDb.Inject(t);}catch(Exception){Console.WriteLine(t);throw;}}
     var hero=ModelDb.Character<Hero>();
     Console.WriteLine("Character: "+hero.Id+" starter: "+string.Join(",",hero.StartingDeck.Select(c=>c.Id.Entry))+" relic "+hero.StartingRelics.Single().Id);
+    var relicPool = hero.RelicPool.AllRelics.ToArray();
+    Console.WriteLine("Relic registration " + string.Join(", ",relicPool.Select(r => r.Id.Entry+" "+r.Rarity)));
+    Require(relicPool.Length == 5 && relicPool.Contains(hero.StartingRelics.Single()), "five exclusive relics");
+    Require(relicPool.Select(r => r.PackedIconPath).Distinct().Count() == 5, "five distinct relic sprites");
     var pool=hero.CardPool.AllCards.OfType<MinatoCard>().ToArray();
     Console.WriteLine("Pool: "+pool.Length);
     Require(hero.Id.Entry=="MINATO-MINATO","character ID");
@@ -69,6 +73,7 @@ public partial class Verify {
     FeedbackChecks();
     ConductionChecks();
     SilkChecks();
+    GoldenChecks();
  }
  static void Check(bool ok,string message)=>Require(ok,message);
  static void TestCards(){

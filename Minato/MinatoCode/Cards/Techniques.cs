@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.ValueProps;
 using Minato.MinatoCode.Powers;
+using Minato.MinatoCode.Character;
 using static MegaCrit.Sts2.Core.Entities.Cards.PileType;
 
 namespace Minato.MinatoCode.Cards;
@@ -53,6 +54,8 @@ public abstract partial class MinatoCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        if (play.IsFirstInSeries && (TargetType != TargetType.AnyEnemy || play.Target is { IsAlive: true }))
+            BattleVoice.Card(this);
         if (Type == CardType.Power)
         {
             await Ninja.Grant(ctx, this);
@@ -73,6 +76,7 @@ public abstract partial class MinatoCard
         {
             to ??= enemy;
             if (hits < 1 || to is not { IsAlive: true } || self.IsDead) return;
+            NinjaEffects.Strike(this, to);
             await DamageCmd.Attack(n).FromCard(this, play)
                 .WithAttackerAnim(Orb ? "Cast" : "Attack", Orb ? Owner.Character.CastAnimDelay : Owner.Character.AttackAnimDelay)
                 .Targeting(to)
@@ -81,6 +85,7 @@ public abstract partial class MinatoCard
         async Task Sweep(int n, int times = 1)
         {
             if (self.IsDead || !combat.HittableEnemies.Any()) return;
+            foreach (var target in combat.HittableEnemies.Take(6)) NinjaEffects.Strike(this, target);
             await DamageCmd.Attack(n).FromCard(this, play)
                 .WithAttackerAnim(Orb ? "Cast" : "Attack", Orb ? Owner.Character.CastAnimDelay : Owner.Character.AttackAnimDelay)
                 .TargetingAllOpponents(combat)
@@ -88,7 +93,9 @@ public abstract partial class MinatoCard
         }
         async Task Guard(int n, Creature? to = null)
         {
-            if (n > 0 && self.IsAlive) await CreatureCmd.GainBlock(to ?? self, n, ValueProp.Move, play);
+            if (n <= 0 || self.IsDead) return;
+            if (Key is "C12" or "U22" or "R12" or "R17" or "D09") NinjaEffects.Impact(self, to ?? self, "guard");
+            await CreatureCmd.GainBlock(to ?? self, n, ValueProp.Move, play);
         }
         async Task<List<CardModel>> DrawCards(int n, bool retain = false)
         {
@@ -338,47 +345,78 @@ public abstract partial class MinatoCard
                 await Thread(Exhaust);
                 await DrawCards(1); break;
             case "R04":
-                await Hit(marked ? V(42, 50) : V(22, 26));
-                if (marked) await RemoveMark(enemy);
+                await Hit(V(8, 11));
+                if (marked)
+                {
+                    await RemoveMark(enemy);
+                    await MoveOne(OfType(Zone(Discard), CardType.Attack), Hand);
+                }
+                else if (enemy!.IsAlive) await Ninja.Mark(ctx, this, enemy);
                 break;
             case "R06":
-                foreach (var e in foes)
+                await Sweep(V(9, 13));
+                foreach (var e in foes.Where(e => e.IsAlive))
                 {
-                    await Hit(marks.Contains(e) ? V(18, 24) : V(12, 16), 1, e);
-                    if (marks.Contains(e)) await Buff<WeakPower>(e, 1);
+                    if (marks.Contains(e)) await Buff<WeakPower>(e, 2);
+                    else await Ninja.Mark(ctx, this, e);
                 }
                 break;
             case "R07":
-                await Hit(4, 3);
+                await Hit(3, 3);
                 _orbFinish = true;
-                try { await Hit(V(14, 21)); } finally { _orbFinish = false; }
-                if (NewMark()) await DrawCards(2);
+                try { await Hit(V(8, 12)); } finally { _orbFinish = false; }
+                // A new double benefits the next attack. Don't make the player spend a
+                // mark for nothing if another effect already summoned one.
+                if (NewMark() && !Ninja.HasClone(Owner)
+                    && await Pick([this], "double", true) != null)
+                {
+                    await RemoveMark(enemy);
+                    await Ninja.Summon(ctx, this);
+                }
                 break;
             case "R08":
-                await Hit(V(27, 34) + (Weave.IsFollow(this) ? Weave.PreviousZones(this) * 6 : 0));
+                await Hit(V(12, 16));
+                foreach (var drawn in await DrawCards(1)) Weave.Add(drawn);
+                if (Weave.IsFollow(this))
+                {
+                    var options = Zone(Discard).Concat(Zone(Exhaust)).Where(Weave.Eligible);
+                    foreach (var c in await Select(ctx, options, "link", Math.Min(2, Weave.PreviousZones(this))))
+                        Weave.Add(c);
+                }
                 break;
             case "R09":
-                foreach (var e in foes)
-                {
-                    await Hit(marks.Contains(e) ? V(32, 40) : V(22, 28), 1, e);
-                    if (marks.Contains(e)) await RemoveMark(e);
-                }
+                // Spend in combat order before damage, so killing one enemy still
+                // shields the player and marks created by the blast survive.
+                foreach (var e in foes.Where(marks.Contains)) await RemoveMark(e);
+                await Sweep(V(12, 16));
+                if (marks.Count == 0) break;
+                await Guard(5 * marks.Count);
+                foreach (var e in foes) await Buff<VulnerablePower>(e, marks.Count);
                 break;
             case "R10":
                 int strikes = ResolveEnergyXValue() + V(0, 1);
-                for (int i = 0; i < strikes && combat.HittableEnemies.Any(); i++)
+                var struck = new HashSet<Creature>();
+                for (int i = 0; i < strikes && self.IsAlive && combat.HittableEnemies.Any(); i++)
                 {
-                    var unmarked = combat.HittableEnemies.Where(c => !Ninja.Marked(Owner, c)).ToArray();
+                    var fresh = combat.HittableEnemies.Where(c => !struck.Contains(c)).ToArray();
+                    var pool = fresh.Length > 0 ? fresh : combat.HittableEnemies.ToArray();
+                    var unmarked = pool.Where(c => !Ninja.Marked(Owner, c)).ToArray();
                     var victim = Owner.RunState.Rng.CombatTargets.NextItem<Creature>(
-                        unmarked.Length > 0 ? unmarked : combat.HittableEnemies);
-                    await Hit(8, 1, victim);
+                        unmarked.Length > 0 ? unmarked : pool);
+                    if (victim == null) break;
+                    await Hit(7, 1, victim);
+                    struck.Add(victim);
                 }
+                await Guard(4 * struck.Count);
                 break;
             case "R11":
-                if (Threat(enemy!) && !CombatManager.Instance.History.CardPlaysStarted.Any(e =>
+                if (play.PlayIndex == 0 && Threat(enemy!) && !CombatManager.Instance.History.CardPlaysStarted.Any(e =>
                     e.HappenedThisTurn(combat) && e.CardPlay.Player == Owner && e.CardPlay != play))
-                    await Guard(V(10, 14));
-                await Hit(V(10, 14)); break;
+                {
+                    await Guard(10);
+                    await PlayerCmd.GainEnergy(1, Owner);
+                }
+                await Hit(V(8, 12)); break;
             case "R12": await Guard(V(12, 18) + 4 * Weave.TurnZones(Owner)); break;
             case "R13":
                 await CreatureCmd.Damage(ctx, self, V(5, 2), ValueProp.Unblockable | ValueProp.Unpowered, self, this, play);
@@ -426,7 +464,12 @@ public abstract partial class MinatoCard
                 foreach (var c in promises) CardCmd.ApplySingleTurnRetain(c);
                 (_promised ??= []).AddRange(promises); break;
             case "R26": await Ninja.Summon(ctx, this); break;
-            case "R27": await Hit(V(6, 8)); await Weave.Finisher(ctx, this); break;
+            case "R27":
+                NinjaEffects.Form(self, true);
+                await Hit(V(6, 8));
+                if (marked) await DrawCards(1, true);
+                await Weave.Finisher(ctx, this);
+                break;
             case "M01":
                 if (enemy?.Player != null && enemy.Player != Owner) await Guard(V(7, 10), enemy);
                 if (marks.Count > 0) await Guard(V(7, 10));
@@ -442,10 +485,15 @@ public abstract partial class MinatoCard
                     Weave.Add(c);
                 break;
             case "M04":
-                bool assisted = CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>().Any(e =>
+                var partner = CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>().LastOrDefault(e =>
                     e.HappenedThisTurn(combat) && e.Receiver == enemy && e.CardSource?.Type == CardType.Attack
-                    && e.Dealer?.Player is { } partner && partner != Owner);
-                await Hit(V(16, 20), assisted ? 2 : 1);
+                    && e.Dealer is { IsAlive: true, Player: { } ally } && ally != Owner)?.Dealer?.Player;
+                await Hit(V(12, 16), partner != null ? 2 : 1);
+                if (partner != null && self.IsAlive && !CombatManager.Instance.IsOverOrEnding)
+                {
+                    await DrawCards(1);
+                    await CardPileCmd.DrawWithoutBlockingOnOtherPlayers(ctx, 1, partner, this);
+                }
                 break;
             case "A01":
                 await Hit(marked ? V(22, 28) : V(12, 16));

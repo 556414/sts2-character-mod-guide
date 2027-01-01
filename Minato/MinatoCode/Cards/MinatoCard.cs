@@ -29,7 +29,7 @@ public abstract partial class MinatoCard(string key, int cost, CardType type, Ca
     public override bool GainsBlock => Key is "S02" or "S04"
         or "C02" or "C04" or "C05" or "C07" or "C09" or "C12" or "C16" or "C17" or "C18" or "C19" or "C20"
         or "U01" or "U02" or "U07" or "U10" or "U14" or "U17" or "U21" or "U22" or "U24" or "U25" or "U27" or "U29" or "U37"
-        or "R11" or "R12" or "R15" or "R17" or "M01" or "D02" or "D05" or "D06" or "D09";
+        or "R09" or "R10" or "R11" or "R12" or "R15" or "R17" or "M01" or "D02" or "D05" or "D06" or "D09";
     protected override HashSet<CardTag> CanonicalTags => Key switch
     {
         "S01" => [CardTag.Strike], "S02" => [CardTag.Defend], _ => []
@@ -40,7 +40,7 @@ public abstract partial class MinatoCard(string key, int cost, CardType type, Ca
         _ => []
     };
 
-    private string ArtName => Type.ToString().ToLowerInvariant();
+    private string ArtName => Key.ToLowerInvariant();
     protected override string PortraitPngPath => $"res://Minato/images/card_portraits/big/{ArtName}.png";
     public override string PortraitPath => $"res://Minato/images/card_portraits/{ArtName}.png";
     public override string BetaPortraitPath => PortraitPath;

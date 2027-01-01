@@ -15,27 +15,24 @@ namespace Minato.MinatoCode.Powers;
 
 // These trigger from Ninja.Mark, Unmark, HitMarked and AfterSilk, where the
 // attacker, previous mark state, and physical-card identity are all still known.
-public sealed class NinjaU11 : OncePerTurn { protected override string IconName => "thread"; }
-public sealed class NinjaU12 : OncePerTurn { protected override string IconName => "mark"; }
-public sealed class NinjaU30 : OncePerTurn { protected override string IconName => "mark"; }
+public sealed class NinjaU11 : OncePerTurn { }
+public sealed class NinjaU12 : OncePerTurn { }
+public sealed class NinjaU30 : OncePerTurn { }
 public sealed class NinjaU31 : OncePerTurn
 {
-    protected override string IconName => "mark";
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
 }
-public sealed class NinjaU32 : OncePerTurn { protected override string IconName => "thread"; }
-public sealed class NinjaR20 : OncePerTurn { protected override string IconName => "mark"; }
-public sealed class NinjaR23 : OncePerTurn { protected override string IconName => "mark"; }
+public sealed class NinjaU32 : OncePerTurn { }
+public sealed class NinjaR20 : OncePerTurn { }
+public sealed class NinjaR23 : OncePerTurn { }
 public sealed class NinjaR24 : OncePerTurn
 {
-    protected override string IconName => "thread";
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
 }
-public sealed class NinjaM05 : OncePerTurn { protected override string IconName => "mark"; }
+public sealed class NinjaM05 : OncePerTurn { }
 
 public sealed class NinjaU33 : MinatoPower
 {
-    protected override string IconName => "thread";
     public override async Task BeforeSideTurnEndEarly(PlayerChoiceContext choiceContext, CombatSide side,
         IEnumerable<Creature> participants)
     {
@@ -76,7 +73,6 @@ public sealed class NinjaU35 : OncePerTurn
 
 public sealed class NinjaR03 : OncePerTurn
 {
-    protected override string IconName => "thread";
     public override int ModifyCardPlayCount(CardModel card, Creature? target, int playCount)
     {
         if (Spent || card.Type != CardType.Attack || card.TargetType != TargetType.AnyEnemy
@@ -93,9 +89,23 @@ public sealed class NinjaR03 : OncePerTurn
     }
 }
 
-public sealed class NinjaR05 : MinatoPower
+public abstract class ChakraForm : MinatoPower
 {
-    protected override string IconName => "thread";
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        Character.NinjaEffects.Form(Owner, true);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        Character.NinjaEffects.Form(oldOwner);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class NinjaR05 : ChakraForm
+{
     public override Task AfterPlayerTurnStartLate(PlayerChoiceContext choiceContext, Player player)
     {
         if (player.Creature != Owner || player.PlayerCombatState is not { } pcs) return Task.CompletedTask;
@@ -121,7 +131,7 @@ public sealed class NinjaR19 : MinatoPower
     }
 }
 
-public sealed class NinjaR21 : MinatoPower
+public sealed class NinjaR21 : ChakraForm
 {
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
@@ -178,7 +188,6 @@ public sealed class NinjaA02 : OncePerTurn
 {
     private CardModel? _source;
     private List<Creature>? _targets;
-    protected override string IconName => "mark";
     public override PowerStackType StackType => PowerStackType.Single;
 
     internal void Reserve(CardModel card, Creature target)

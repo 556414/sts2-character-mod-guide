@@ -12,6 +12,7 @@ public static class Art
 {
     public static void ShowShadow(Creature owner, bool visible)
     {
+        if (!MainFile.InGame) return;
         var room = NCombatRoom.Instance;
         if (room is null || !GodotObject.IsInstanceValid(room)) return;
         var visuals = room.GetCreatureNode(owner)?.Visuals;
